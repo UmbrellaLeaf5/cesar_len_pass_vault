@@ -97,9 +97,7 @@ def pack_vault(vault: Vault, master_password: str, primary: bool = True) -> byte
 # ----------------------------------------------------------------------------------------
 
 
-def unpack_vault(
-  encrypted_blob: bytes, master_password: str, primary: bool = True
-) -> Vault:
+def unpack_vault(encrypted_blob: bytes, master_password: str, primary: bool = True) -> Vault:
   """
   Распаковывает зашифрованный блоб в Vault.
 

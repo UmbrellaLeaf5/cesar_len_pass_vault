@@ -21,22 +21,39 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Install System Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential libsqlite3-dev sqlite3 bzip2 libbz2-dev zlib1g-dev libssl-dev openssl libgdbm-dev libgdbm-compat-dev liblzma-dev libreadline-dev libncursesw5-dev libffi-dev uuid-dev libffi7
+          sudo apt-get install -y build-essential git zip unzip autoconf automake libtool \
+            pkg-config cmake libtinfo5 libsqlite3-dev sqlite3 bzip2 libbz2-dev zlib1g-dev \
+            libssl-dev openssl libgdbm-dev libgdbm-compat-dev liblzma-dev libreadline-dev \
+            libncursesw5-dev libffi-dev uuid-dev libffi7
 
       - name: Install Python Dependencies
+        # p4a master рекомендует Cython 0.29.34 для сборки на Python 3.12.
         run: |
-          uv pip install --system --upgrade pip
-          uv pip install --system buildozer cython
+          uv pip install --system pip setuptools buildozer==1.6.0 cython==0.29.34
 
       - name: Build APK with Buildozer
+        id: build
+        shell: bash
         run: |
-          export JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64
-          buildozer -v android debug
+          buildozer -v android debug 2>&1 | tee "$RUNNER_TEMP/buildozer.log"
         env:
           BUILDOZER_ALLOW_ORG_NAME_START_WITH_DIGIT: 1
+
+      - name: Upload Buildozer log on failure
+        if: failure() && steps.build.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-log
+          path: ${{ runner.temp }}/buildozer.log
 
       - name: Prepare APK for Release
         run: |

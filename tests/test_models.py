@@ -25,9 +25,7 @@ def test_password_entry_defaults() -> None:
 def test_password_entry_with_notes() -> None:
   """PasswordEntry с заметками."""
 
-  entry = PasswordEntry(
-    service="github", login="dev", password="xyz", notes="2FA включена"
-  )
+  entry = PasswordEntry(service="github", login="dev", password="xyz", notes="2FA включена")
 
   assert entry.notes == "2FA включена"
 
