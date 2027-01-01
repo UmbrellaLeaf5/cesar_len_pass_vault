@@ -40,10 +40,27 @@ jobs:
         run: |
           uv pip install --system pip setuptools buildozer==1.6.0 cython==0.29.34
 
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          "$sdkmanager" --sdk_root="$ANDROID_HOME" --licenses < <(yes)
+          "$sdkmanager" --sdk_root="$ANDROID_HOME" \
+            "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          test -x "$ANDROID_HOME/build-tools/34.0.0/aidl"
+
+          # Buildozer 1.6 ищет sdkmanager по старому пути tools/bin.
+          mkdir -p "$ANDROID_HOME/tools/bin"
+          if [[ ! -x "$ANDROID_HOME/tools/bin/sdkmanager" ]]; then
+            ln -sf "$sdkmanager" "$ANDROID_HOME/tools/bin/sdkmanager"
+          fi
+
       - name: Build APK with Buildozer
         id: build
         shell: bash
         run: |
+          export APP_ANDROID_SDK_PATH="$ANDROID_HOME"
+          export APP_ANDROID_SKIP_UPDATE=True
           buildozer -v android debug 2>&1 | tee "$RUNNER_TEMP/buildozer.log"
         env:
           BUILDOZER_ALLOW_ORG_NAME_START_WITH_DIGIT: 1
