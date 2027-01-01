@@ -22,6 +22,9 @@ android.allow_backup = True
 android.ndk = 25c
 android.build_tools_version = 34.0.0
 android.accept_sdk_license = True
+# Buildozer 1.6 принимает переменные CI только для ключей, объявленных в spec.
+android.sdk_path =
+android.skip_update = False
 
 # Build options
 p4a.branch = master
