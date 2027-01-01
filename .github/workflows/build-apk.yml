@@ -61,9 +61,12 @@ jobs:
         run: |
           export APP_ANDROID_SDK_PATH="$ANDROID_HOME"
           export APP_ANDROID_SKIP_UPDATE=True
+          # p4a обновляет pip во внутреннем окружении при сборке каждой архитектуры.
+          printf '%s\n' 'pip==25.3' > "$PIP_CONSTRAINT"
           buildozer -v android debug 2>&1 | tee "$RUNNER_TEMP/buildozer.log"
         env:
           BUILDOZER_ALLOW_ORG_NAME_START_WITH_DIGIT: 1
+          PIP_CONSTRAINT: ${{ runner.temp }}/android-pip-constraints.txt
 
       - name: Upload Buildozer log on failure
         if: failure() && steps.build.outcome == 'failure'
